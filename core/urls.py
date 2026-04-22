@@ -20,4 +20,5 @@ from django.urls import include, path
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include('praxis_auth.api.urls')),
+    path('api/', include('user_auth.api.urls')),
 ]

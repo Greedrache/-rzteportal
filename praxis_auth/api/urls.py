@@ -3,12 +3,12 @@ from . import views
 
 
 urlpatterns = [
-    path('doctors/', views.DoctorList.as_view(), name='doctor-list'),
-    path('doctors/<int:pk>/', views.DoctorDetail.as_view(), name='doctor-detail'),
+    path('doctors/', views.DoctorViewSet.as_view({'get': 'list', 'post': 'create'}), name='doctor-list'),
+    path('doctors/<int:pk>/', views.DoctorViewSet.as_view({'get': 'retrieve', 'put': 'update', 'delete': 'destroy'}), name='doctor-detail'),
 
-    path('patients/', views.PatientList.as_view(), name='patient-list'),
-    path('patients/<int:pk>/', views.PatientDetail.as_view(), name='patient-detail'),
-    
-    path('appointments/', views.AppointmentList.as_view(), name='appointment-list'),
-    path('appointments/<int:pk>/', views.AppointmentDetail.as_view(), name='appointment-detail'),
+    path('patients/', views.PatientViewSet.as_view({'get': 'list', 'post': 'create'}), name='patient-list'),
+    path('patients/<int:pk>/', views.PatientViewSet.as_view({'get': 'retrieve', 'put': 'update', 'delete': 'destroy'}), name='patient-detail'),
+
+    path('appointments/', views.AppointmentViewSet.as_view({'get': 'list', 'post': 'create'}), name='appointment-list'),
+    path('appointments/<int:pk>/', views.AppointmentViewSet.as_view({'get': 'retrieve', 'put': 'update', 'delete': 'destroy'}), name='appointment-detail'),
 ]
