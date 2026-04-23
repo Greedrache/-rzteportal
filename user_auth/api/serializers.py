@@ -9,22 +9,31 @@ class RegistrationSerializer(serializers.ModelSerializer):
     """
     Serializer for user registration.
     This serializer handles the validation and creation of a new user account.
-    It includes fields for username, email, password, and confirmed_password.
-    The confirmed_password field is used to ensure that the user correctly confirms their password during registration.
+    It includes fields for username, email, password, confirmed_password, and the new profile fields.
     """
     confirmed_password = serializers.CharField(write_only=True)
 
     class Meta:
         model = User
-        fields = ['username', 'password', 'confirmed_password', 'email']
+        fields = ['username', 'email', 'password', 'confirmed_password', 'first_name', 'last_name', 'is_doctor', 'specialty']
         extra_kwargs = {
-            'password': {
-                'write_only': True
-            },
-            'email': {
-                'required': True
-            }
+            'password': {'write_only': True},
+            'email': {'required': True},
+            'first_name': {'required': True},
+            'last_name': {'required': True},
         }
+
+    def validate(self, data):
+        """
+        Custom validation to ensure 'specialty' is provided if the user registers as a doctor.
+        """
+        is_doctor = data.get('is_doctor', False)
+        specialty = data.get('specialty', '')
+        
+        if is_doctor and not specialty:
+            raise serializers.ValidationError({"specialty": "Bitte gib dein Fachgebiet an, wenn du ein Arzt bist (z.B. Urologe)."})
+            
+        return data
 
     def validate_confirmed_password(self, value):
         """
@@ -48,12 +57,17 @@ class RegistrationSerializer(serializers.ModelSerializer):
     def save(self):
         """
         Create and save a new user instance with the provided validated data.
-        This method extracts the password and email from the validated data, creates a new User instance, 
-        sets the password using Django's set_password method (which hashes the password), and saves the user to the database.
         """
         pw = self.validated_data['password']
 
-        account = User(email=self.validated_data['email'], username=self.validated_data['username'])
+        account = User(
+            email=self.validated_data['email'], 
+            username=self.validated_data['username'],
+            first_name=self.validated_data.get('first_name', ''),
+            last_name=self.validated_data.get('last_name', ''),
+            is_doctor=self.validated_data.get('is_doctor', False),
+            specialty=self.validated_data.get('specialty', '')
+        )
         account.set_password(pw)
         account.save()
         return account
@@ -88,7 +102,8 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         """
         allowed = set(self.fields.keys())
         initial_keys = set(self.initial_data.keys())
-        extra = initial_keys - allowed
+        # Ignore csrfmiddlewaretoken as it's sent automatically by DRF browsable API forms
+        extra = initial_keys - allowed - {'csrfmiddlewaretoken'}
         if extra:
             raise serializers.ValidationError(f'Unexpected fields: {", ".join(sorted(extra))}')
 
